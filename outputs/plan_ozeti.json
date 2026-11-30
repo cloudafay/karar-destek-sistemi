@@ -1,17 +1,17 @@
 {
   "onerilen_plan": {
     "butce": 10000,
-    "harcama": 9999.380000000001,
-    "kalan": 0.6199999999989814,
-    "kullanim_orani": 0.9999380000000001,
+    "harcama": 9999.314999999999,
+    "kalan": 0.6850000000013097,
+    "kullanim_orani": 0.9999314999999999,
     "teklif_sunulan_musteri": 224,
     "teklif_dagilimi": {
-      "İndirim": 52,
-      "Uygun paket": 22,
+      "İndirim": 53,
+      "Uygun paket": 21,
       "Teknik destek": 150
     },
-    "beklenen_ek_katki": 21514.843198249582,
-    "beklenen_net_fayda": 11515.463198249583,
+    "beklenen_ek_katki": 21514.90505409659,
+    "beklenen_net_fayda": 11515.590054096589,
     "varsayima_duyarli_teklif": 66,
     "butce_disinda_kalan": 211
   },

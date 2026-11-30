@@ -13,6 +13,8 @@ from ortak import baslik_yaz, tr, yuzde
 
 SOZLESME = {"Month-to-month": "Aylık (taahhütsüz)", "One year": "1 yıllık", "Two year": "2 yıllık"}
 DESTEK = {"No": "Teknik destek yok", "Yes": "Teknik destek var", "No internet service": "İnternet hizmeti yok"}
+CINSIYET = {"Female": "Kadın", "Male": "Erkek"}
+YAS = {0: "65 yaş altı", 1: "65 yaş ve üzeri"}
 
 
 def kayip_orani(df, grup, sira=None):
@@ -53,6 +55,8 @@ def main():
         "Abonelik süresi": kayip_orani(df, pd.cut(df["tenure"], A.SURE_SINIR, labels=A.SURE_ETIKET)),
         "Aylık ücret": kayip_orani(df, pd.cut(df["MonthlyCharges"], A.UCRET_SINIR, labels=A.UCRET_ETIKET, right=False)),
         "Teknik destek": kayip_orani(df, "TechSupport", list(DESTEK)),
+        "Cinsiyet": kayip_orani(df, "gender", list(CINSIYET)),
+        "Yaş grubu": kayip_orani(df, "SeniorCitizen", list(YAS)),
     }
 
     genel_oran_grafigi(df, genel)
@@ -68,6 +72,16 @@ def main():
     G.cubuk_grafigi(etiketle(tablolar["Teknik destek"], DESTEK), tablolar["Teknik destek"]["kayip_orani"],
                     "Teknik destek durumuna göre kayıp oranı", "Ayrılan müşterilerin gruptaki payı",
                     "05_teknik_destege_gore.png", **referans)
+    demografik_etiketler = etiketle(tablolar["Cinsiyet"], CINSIYET) + etiketle(tablolar["Yaş grubu"], YAS)
+    demografik_oranlar = list(tablolar["Cinsiyet"]["kayip_orani"]) + list(tablolar["Yaş grubu"]["kayip_orani"])
+    G.cubuk_grafigi(
+        demografik_etiketler, demografik_oranlar,
+        "Cinsiyet ve yaş grubuna göre kayıp oranı",
+        "Ayrılan müşterilerin gruptaki payı; cinsiyette fark küçük, 65 yaş ve üzerinde kayıp daha yüksek",
+        "05b_cinsiyet_ve_yas_grubuna_gore.png",
+        renkler=[G.SERI[0], G.SERI[0], G.SERI[1], G.SERI[1]],
+        **referans,
+    )
 
     # Grafiklerin tablo karşılığı
     birlesik = pd.concat(

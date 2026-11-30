@@ -214,7 +214,7 @@ def verileri_topla():
     return {
         "kontrol": kalite_kontrolu(ham),
         "temiz": temiz,
-        "kesif": pd.read_csv(A.TABLO / "kesif_kayip_oranlari.csv").set_index(["degisken", "grup"]),
+        "kesif": pd.read_csv(A.TABLO / "kesif_kayip_oranlari.csv", dtype={"grup": str}).set_index(["degisken", "grup"]),
         "internet": ayrildi.groupby(temiz["InternetService"]).mean(),
         "metrik": json.loads(A.MODEL_METRIKLERI.read_text(encoding="utf-8")),
         "risk": risk,
@@ -399,6 +399,11 @@ def kesif(r, v):
     r.sekil(A.GRAFIK / "05_teknik_destege_gore.png", "Teknik destek durumuna göre kayıp oranı")
     r.p(f"Teknik destek hizmeti almayan internet müşterilerinde kayıp oranı {yuzde(k['Teknik destek', 'No'])}, alanlarda "
         f"{yuzde(k['Teknik destek', 'Yes'])} düzeyindedir.")
+    if (A.GRAFIK / "05b_cinsiyet_ve_yas_grubuna_gore.png").exists():
+        r.sekil(A.GRAFIK / "05b_cinsiyet_ve_yas_grubuna_gore.png", "Cinsiyet ve yaş grubuna göre kayıp oranı")
+        r.p(f"Demografik kırılımlarda cinsiyete göre kayıp oranı kadınlarda {yuzde(k['Cinsiyet', 'Female'])}, erkeklerde "
+            f"{yuzde(k['Cinsiyet', 'Male'])} ile birbirine çok yakındır. Yaş grubunda ise 65 yaş ve üzeri müşterilerde kayıp "
+            f"oranı {yuzde(k['Yaş grubu', '1'])}, 65 yaş altında {yuzde(k['Yaş grubu', '0'])} düzeyindedir.")
     r.p("Bu grafikler ilişki gösterir, neden-sonuç ilişkisini kanıtlamaz. Örneğin teknik destek almayanlarda kaybın yüksek "
         "olması, desteğin kendisinden değil bu müşterilerin başka özelliklerinden (sözleşme türü, abonelik süresi) "
         "kaynaklanıyor olabilir. Bu ayrım, teklif etkilerinin neden veriden türetilmeyip varsayım olarak bırakıldığını da açıklar.",

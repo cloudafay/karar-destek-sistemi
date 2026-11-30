@@ -6,9 +6,9 @@
     "agac_toplamsallik_farki": 3.3306690738754696e-16
   },
   "korelasyon": {
-    "lojistik_shap__agac_shap": 0.713946984241203,
+    "lojistik_shap__agac_shap": 0.6942178793226205,
     "lojistik_shap__izin_onemi": 0.8553921568627452,
-    "agac_shap__izin_onemi": 0.546249592433252
+    "agac_shap__izin_onemi": 0.5215882112850239
   },
   "ilk5": {
     "lojistik_shap": [
@@ -35,47 +35,47 @@
   },
   "bagimlilik": {
     "aylik_ucret_r2_hizmetlerle": 0.998829405132478,
-    "toplam_ucret_korelasyonu_sure_x_ucret": 0.999554718777944,
+    "toplam_ucret_korelasyonu_sure_x_ucret": 0.9995547187779443,
     "birebir_ayni_bir_sicak_sutun": 7,
     "bir_sicak_sutun_sayisi": 42
   },
   "ornek_musteri": {
     "kimlik": "5150-ITWWB",
-    "olasilik": 0.8503986268150568,
-    "taban_log_oran": -1.7547931620926,
+    "olasilik": 0.8503986268150571,
+    "taban_log_oran": -1.7547931620925996,
     "toplam_katki": 3.4925241298252336,
-    "log_oran": 1.7377309677326336,
+    "log_oran": 1.737730967732634,
     "grup_katkilari": [
       {
         "grup": "Süre ve ücret",
         "ozet": "3 ay · aylık 94,85 $ · toplam 336 $",
-        "shap": 1.3048520313591836
+        "shap": 1.304852031359186
       },
       {
         "grup": "Hizmet paketi",
         "ozet": "fiber · güvenlik yok · destek yok",
-        "shap": 1.0591318352968435
+        "shap": 1.05913183529684
       },
       {
         "grup": "Sözleşme",
         "ozet": "aylık (taahhütsüz)",
-        "shap": 0.5106073667637022
+        "shap": 0.5106073667637021
       },
       {
         "grup": "Faturalandırma ve ödeme",
         "ozet": "elektronik çek",
-        "shap": 0.3981718957221171
+        "shap": 0.398171895722119
       },
       {
         "grup": "Demografik",
         "ozet": "erkek · 65 yaş ve üzeri",
-        "shap": 0.2197610006833875
+        "shap": 0.21976100068338603
       }
     ],
     "degisken_katkilari": {
-      "Abonelik süresi": 1.6498568109437217,
-      "Aylık ücret": 0.2094763192038286,
-      "Toplam ücret": -0.5544810987883669
+      "Abonelik süresi": 1.6498568109437242,
+      "Aylık ücret": 0.20947631920383145,
+      "Toplam ücret": -0.5544810987883695
     }
   },
   "gruplar": {
@@ -115,11 +115,11 @@
     {
       "grup": "Süre ve ücret",
       "lojistik_shap": 0.7899331217,
-      "agac_shap": 0.0783334162,
+      "agac_shap": 0.077344488,
       "izin_onemi": 0.1018121128,
       "lojistik_shap_pay": 0.3632055221,
       "lojistik_shap_sira": 1,
-      "agac_shap_pay": 0.2374355332,
+      "agac_shap_pay": 0.2359616217,
       "agac_shap_sira": 3,
       "izin_onemi_pay": 0.5351731766,
       "izin_onemi_sira": 1
@@ -127,11 +127,11 @@
     {
       "grup": "Sözleşme",
       "lojistik_shap": 0.5673955279,
-      "agac_shap": 0.149639257,
+      "agac_shap": 0.1487038329,
       "izin_onemi": 0.0392961439,
       "lojistik_shap_pay": 0.26088435,
       "lojistik_shap_sira": 2,
-      "agac_shap_pay": 0.4535698619,
+      "agac_shap_pay": 0.4536638416,
       "agac_shap_sira": 1,
       "izin_onemi_pay": 0.2065593333,
       "izin_onemi_sira": 3
@@ -139,11 +139,11 @@
     {
       "grup": "Hizmet paketi",
       "lojistik_shap": 0.5285999605,
-      "agac_shap": 0.0821753239,
+      "agac_shap": 0.0820214641,
       "izin_onemi": 0.0417952482,
       "lojistik_shap_pay": 0.2430464294,
       "lojistik_shap_sira": 3,
-      "agac_shap_pay": 0.2490806963,
+      "agac_shap_pay": 0.2502300832,
       "agac_shap_sira": 2,
       "izin_onemi_pay": 0.2196958214,
       "izin_onemi_sira": 2
@@ -151,11 +151,11 @@
     {
       "grup": "Faturalandırma ve ödeme",
       "lojistik_shap": 0.2214089862,
-      "agac_shap": 0.0197664649,
+      "agac_shap": 0.0197144007,
       "izin_onemi": 0.0068025445,
       "lojistik_shap_pay": 0.1018022466,
       "lojistik_shap_sira": 4,
-      "agac_shap_pay": 0.0599139085,
+      "agac_shap_pay": 0.0601444534,
       "agac_shap_sira": 4,
       "izin_onemi_pay": 0.0357574288,
       "izin_onemi_sira": 4
@@ -204,10 +204,10 @@
       "degisken": "tenure",
       "degisken_adi": "Abonelik süresi",
       "lojistik_shap": 1.2607107295,
-      "agac_shap": 0.0635229661,
+      "agac_shap": 0.0622408511,
       "izin_onemi": 0.19908739,
       "lojistik_pay": 0.3089013517,
-      "agac_pay": 0.1604797031,
+      "agac_pay": 0.1606810488,
       "lojistik_shap_sira": 1,
       "agac_shap_sira": 3,
       "izin_onemi_sira": 1
@@ -216,10 +216,10 @@
       "degisken": "Contract",
       "degisken_adi": "Sözleşme",
       "lojistik_shap": 0.5673955279,
-      "agac_shap": 0.149639257,
+      "agac_shap": 0.1487038329,
       "izin_onemi": 0.0391382459,
       "lojistik_pay": 0.1390241563,
-      "agac_pay": 0.3780375037,
+      "agac_pay": 0.3838939769,
       "lojistik_shap_sira": 2,
       "agac_shap_sira": 1,
       "izin_onemi_sira": 2
@@ -231,7 +231,7 @@
       "agac_shap": 0.017190956,
       "izin_onemi": 0.0177028338,
       "lojistik_pay": 0.1337309842,
-      "agac_pay": 0.0434299542,
+      "agac_pay": 0.0443801906,
       "lojistik_shap_sira": 3,
       "agac_shap_sira": 6,
       "izin_onemi_sira": 3
@@ -240,10 +240,10 @@
       "degisken": "InternetService",
       "degisken_adi": "İnternet",
       "lojistik_shap": 0.2457803045,
-      "agac_shap": 0.0755592286,
+      "agac_shap": 0.0761746733,
       "izin_onemi": 0.0061200094,
       "lojistik_pay": 0.0602214818,
-      "agac_pay": 0.1908872226,
+      "agac_pay": 0.1966526194,
       "lojistik_shap_sira": 4,
       "agac_shap_sira": 2,
       "izin_onemi_sira": 4
@@ -255,7 +255,7 @@
       "agac_shap": 0.0018820715,
       "izin_onemi": 0.0031392595,
       "lojistik_pay": 0.0488617114,
-      "agac_pay": 0.0047547257,
+      "agac_pay": 0.0048587579,
       "lojistik_shap_sira": 5,
       "agac_shap_sira": 13,
       "izin_onemi_sira": 6
@@ -267,7 +267,7 @@
       "agac_shap": 0.0250971332,
       "izin_onemi": 0.0012277942,
       "lojistik_pay": 0.0446665176,
-      "agac_pay": 0.063403533,
+      "agac_pay": 0.0647907863,
       "lojistik_shap_sira": 6,
       "agac_shap_sira": 4,
       "izin_onemi_sira": 11
@@ -276,12 +276,12 @@
       "degisken": "PaperlessBilling",
       "degisken_adi": "Kâğıtsız fatura",
       "lojistik_shap": 0.172567088,
-      "agac_shap": 0.003383199,
+      "agac_shap": 0.0030850205,
       "izin_onemi": 0.0019122517,
       "lojistik_pay": 0.0422826628,
-      "agac_pay": 0.0085470627,
+      "agac_pay": 0.0079642922,
       "lojistik_shap_sira": 7,
-      "agac_shap_sira": 11,
+      "agac_shap_sira": 12,
       "izin_onemi_sira": 7
     },
     {
@@ -291,7 +291,7 @@
       "agac_shap": 0.0183975215,
       "izin_onemi": 0.0018158702,
       "lojistik_pay": 0.0417481674,
-      "agac_pay": 0.0464781317,
+      "agac_pay": 0.0474950614,
       "lojistik_shap_sira": 8,
       "agac_shap_sira": 5,
       "izin_onemi_sira": 8
@@ -315,21 +315,21 @@
       "agac_shap": 0.0032210369,
       "izin_onemi": 0.0007073514,
       "lojistik_pay": 0.0306258756,
-      "agac_pay": 0.0081373885,
+      "agac_pay": 0.0083154325,
       "lojistik_shap_sira": 10,
-      "agac_shap_sira": 12,
+      "agac_shap_sira": 11,
       "izin_onemi_sira": 12
     },
     {
       "degisken": "OnlineBackup",
       "degisken_adi": "Çevrimiçi yedekleme",
       "lojistik_shap": 0.097728716,
-      "agac_shap": 0.0154795897,
+      "agac_shap": 0.0089046001,
       "izin_onemi": 0.0014998121,
       "lojistik_pay": 0.0239456457,
-      "agac_pay": 0.0391064856,
+      "agac_pay": 0.0229881253,
       "lojistik_shap_sira": 11,
-      "agac_shap_sira": 7,
+      "agac_shap_sira": 9,
       "izin_onemi_sira": 10
     },
     {
@@ -339,7 +339,7 @@
       "agac_shap": 0.0040976971,
       "izin_onemi": -0.0009355039,
       "lojistik_pay": 0.0192357465,
-      "agac_pay": 0.0103521177,
+      "agac_pay": 0.0105786194,
       "lojistik_shap_sira": 12,
       "agac_shap_sira": 10,
       "izin_onemi_sira": 17
@@ -351,9 +351,9 @@
       "agac_shap": 0.0091067444,
       "izin_onemi": -0.0006594664,
       "lojistik_pay": 0.01904195,
-      "agac_pay": 0.0230066027,
+      "agac_pay": 0.0235099814,
       "lojistik_shap_sira": 13,
-      "agac_shap_sira": 9,
+      "agac_shap_sira": 8,
       "izin_onemi_sira": 16
     },
     {
@@ -363,9 +363,9 @@
       "agac_shap": 0.0092543763,
       "izin_onemi": 0.0017592471,
       "lojistik_pay": 0.0177511253,
-      "agac_pay": 0.0233795689,
+      "agac_pay": 0.023891108,
       "lojistik_shap_sira": 14,
-      "agac_shap_sira": 8,
+      "agac_shap_sira": 7,
       "izin_onemi_sira": 9
     },
     {

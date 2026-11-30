@@ -24,6 +24,7 @@ TEKRAR_OZETI = CIKTI / "tekrar_kayit_ozeti.json"
 TEKRAR_KAYITLAR = TABLO / "tekrar_eden_kayitlar.csv"
 CV_TABLOSU = TABLO / "capraz_dogrulama_katlar.csv"
 SHAP_OZETI = CIKTI / "shap_ozeti.json"
+SHAP_MUSTERI_TABLOSU = TABLO / "musteri_shap_gruplari.csv"
 RAPOR = DOKUMAN / "KDS_Proje_Raporu.docx"
 EKRAN_GORUNTUSU = DOKUMAN / "yonetici_ekrani.png"
 
@@ -106,9 +107,9 @@ DESTEK_ETKI = {"Fiber optic": 0.25, "DSL": 0.18}
 KANIT_DUZEYI = "Düşük (sentetik varsayım)"
 
 # Rapor kapağı: kendi bilgilerinizi buraya yazın; rapor yeniden üretildiğinde korunur.
-RAPOR_HAZIRLAYAN = "[Ad Soyad] – [Öğrenci numarası]"
-RAPOR_DERS = "[Dersin adı]"
-RAPOR_OGRETIM_ELEMANI = "[Unvan Ad Soyad]"
+RAPOR_HAZIRLAYAN = "Sidal · Sevin · Enver · Mustafa"
+RAPOR_DERS = "Karar Destek Sistemleri"
+RAPOR_OGRETIM_ELEMANI = "Proje Sunumu"
 
 SENARYO_A, SENARYO_B, SENARYO_C = "A - Mevcut yöntem", "B - Yalnızca risk modeli", "C - Karar destek sistemi"
 ETKI_CARPANLARI = {"Kötümser": 0.5, "Temel": 1.0, "İyimser": 1.5}

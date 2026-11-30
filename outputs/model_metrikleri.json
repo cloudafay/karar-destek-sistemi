@@ -7,7 +7,7 @@
     "test_kayip_orani": 0.26409707351891504
   },
   "rastgele_tohum": 42,
-  "secilen_esik": 0.3062473611133854,
+  "secilen_esik": 0.30624736111338596,
   "risk_gruplari": {
     "Yüksek": ">= 0.306",
     "Orta": ">= 0.153",
@@ -63,7 +63,7 @@
     "Lojistik regresyon": {
       "roc_auc": 0.839339921881144,
       "pr_auc": 0.6379091360189508,
-      "brier": 0.13715538459237508,
+      "brier": 0.13715538459237514,
       "esik_0_50": {
         "esik": 0.5,
         "dogruluk": 0.8087080656673804,
@@ -180,7 +180,7 @@
   "bootstrap_tekrar": 1000,
   "surumler": {
     "scikit-learn": "1.9.1",
-    "pandas": "3.0.6",
-    "numpy": "2.5.3"
+    "pandas": "3.1.1",
+    "numpy": "2.5.5"
   }
 }

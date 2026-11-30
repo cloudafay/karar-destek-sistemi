@@ -3,7 +3,7 @@
 Üç veri düzeni aynı ayırma oranı, aynı tohum ve aynı yöntemle karşılaştırılır:
   1. Tüm kayıtlar (7.043)
   2. Tekrar eden kayıtlar çıkarılmış: kimlik ve etiket dışındaki bütün özellikleri aynı olanlar (asıl kural)
-  3. Daha sıkı kural: modelin kullandığı 15 sütunu aynı olan kayıtlar da çıkarılmış (duyarlılık denemesi)
+  3. Daha sıkı kural: modelin kullandığı 17 sütunu aynı olan kayıtlar da çıkarılmış (duyarlılık denemesi)
 
 Her düzen için şunlar sayılır:
   - test kısmındaki kaç kaydın eğitim kısmında "ikizi" (aynı özellikli kaydı) var,
@@ -91,7 +91,7 @@ def main():
         print(f"{s['duzen']}: {tr(s['kayit'])} kayıt (eğitim {tr(s['egitim'])}, test {tr(s['test'])})")
         print(f"  19 özellik düzeyinde: test kaydı ikizi {s['test_ikizi_19']} (etiketi çelişen {s['test_ikizi_celisen_19']}), "
               f"çapraz doğrulama sızıntısı {s['cv_sizintisi_19']}")
-        print(f"  15 girdi düzeyinde  : test kaydı ikizi {s['test_ikizi_15']} (etiketi çelişen {s['test_ikizi_celisen_15']}), "
+        print(f"  {len(A.SAYISAL + A.KATEGORIK)} girdi düzeyinde  : test kaydı ikizi {s['test_ikizi_15']} (etiketi çelişen {s['test_ikizi_celisen_15']}), "
               f"çapraz doğrulama sızıntısı {s['cv_sizintisi_15']}")
         print(f"  test ROC-AUC lojistik {tr(s['lojistik_roc_auc'], 4)}, karar ağacı {tr(s['agac_roc_auc'], 4)}; "
               f"PR-AUC lojistik {tr(s['lojistik_pr_auc'], 4)}, karar ağacı {tr(s['agac_pr_auc'], 4)}")

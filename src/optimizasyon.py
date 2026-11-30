@@ -48,7 +48,11 @@ def optimize_et(teklifler, butce=A.BUTCE, destek_kapasitesi=A.DESTEK_KAPASITESI)
 
 def kampanya_listesi(risk, teklifler, secim, etki_carpani=1.0):
     """Tüm müşteriler için öneri listesi: önerilen teklif ya da neden teklif sunulmadığı."""
-    liste = risk[["customerID", "churn_olasiligi", "risk_grubu", "risk_isaretleri"]].merge(
+    temel_sutunlar = ["customerID", "churn_olasiligi", "risk_grubu", "risk_isaretleri"]
+    for ek in ("gender", "SeniorCitizen", "tenure", "Contract", "MonthlyCharges", "InternetService", "TechSupport"):
+        if ek in risk.columns:
+            temel_sutunlar.append(ek)
+    liste = risk[temel_sutunlar].merge(
         secim[["customerID", "offer_type", "offer_cost", "beklenen_ek_katki", "beklenen_net_fayda",
                "confidence_or_evidence_level"]], on="customerID", how="left")
     secilmedi = liste["offer_type"].isna()

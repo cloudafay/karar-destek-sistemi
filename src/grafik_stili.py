@@ -2,6 +2,7 @@
 import matplotlib
 
 matplotlib.use("Agg")  # ekran açmadan dosyaya çizer
+from matplotlib import font_manager
 import matplotlib.pyplot as plt
 from matplotlib.patches import PathPatch
 from matplotlib.path import Path as Yol
@@ -9,6 +10,9 @@ from matplotlib.ticker import FuncFormatter
 
 import ayarlar as A
 from ortak import tr, yuzde
+
+_KURULU_YAZI_TIPLERI = {f.name for f in font_manager.fontManager.ttflist}
+_YAZI_TIPI = [ad for ad in ("Segoe UI", "Helvetica Neue", "Arial", "DejaVu Sans") if ad in _KURULU_YAZI_TIPLERI] or ["DejaVu Sans"]
 
 YUZEY = "#fcfcfb"
 MUREKKEP = "#0b0b0b"
@@ -24,7 +28,7 @@ ACIK_RENK_TURETILMIS = "#9ec5f4"  # tek başına yorumlanmaması gereken çubukl
 ARTIRAN, AZALTAN = "#e34948", "#2a78d6"
 
 plt.rcParams.update({
-    "font.family": ["Segoe UI", "DejaVu Sans"],
+    "font.family": _YAZI_TIPI,
     "font.size": 10,
     "figure.dpi": 100,
     "savefig.dpi": 200,

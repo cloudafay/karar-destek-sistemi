@@ -4,9 +4,9 @@ Bu dosya `src/senaryo_karsilastirma.py` tarafından üretilir; elle düzenlemeyi
 
 İncelenen 1.401 müşteriden 512 tanesi (%36,5) yüksek riskli grupta (ayrılma olasılığı 0,31 ve üzeri).
 
-Sistem, 10.000 $ bütçenin 9.999 $ tutarındaki bölümünü 224 müşteriye ayırmayı öneriyor (İndirim: 52, Uygun paket: 22, Teknik destek: 150). Varsayımlar altında bu planın beklenen ek katkısı 21.515 $, beklenen net faydası 11.515 $.
+Sistem, 10.000 $ bütçenin 9.999 $ tutarındaki bölümünü 224 müşteriye ayırmayı öneriyor (İndirim: 53, Uygun paket: 21, Teknik destek: 150). Varsayımlar altında bu planın beklenen ek katkısı 21.515 $, beklenen net faydası 11.516 $.
 
-Aynı bütçeyle mevcut yöntemin (model yok, tek tip indirim) beklenen net faydası 5.679 $; yalnızca risk sırasına göre tek tip indirimin beklenen net faydası 6.978 $.
+Aynı bütçeyle mevcut yöntemin (model yok, tek tip indirim) beklenen net faydası 5.687 $; yalnızca risk sırasına göre tek tip indirimin beklenen net faydası 6.978 $.
 
 Bu sayılar kesin sonuç değildir: tekliflerin etkisi gerçek bir kampanyadan değil, varsayımlardan gelir. Gerçek etki varsayılanın yarısı kadar olursa önerilen planın net faydası 758 $ olur. Plan, gerçek etki varsayılan etkinin %46 düzeyine inene kadar maliyetini karşılar.
 
@@ -16,9 +16,9 @@ Bu sayılar kesin sonuç değildir: tekliflerin etkisi gerçek bir kampanyadan d
 
 | Senaryo | Teklif sunulan müşteri | Maliyet | Beklenen net fayda | Etiket bazlı net fayda | Gerçekte ayrılan hedef |
 |---|---|---|---|---|---|
-| A - Mevcut yöntem | 129 | 9.990 $ | 5.679 $ | 7.107 $ | 95 (%74) |
+| A - Mevcut yöntem | 129 | 9.990 $ | 5.687 $ | 7.107 $ | 95 (%74) |
 | B - Yalnızca risk modeli | 132 | 9.959 $ | 6.978 $ | 6.945 $ | 97 (%73) |
-| C - Karar destek sistemi | 224 | 9.999 $ | 11.515 $ | 11.687 $ | 156 (%70) |
+| C - Karar destek sistemi | 224 | 9.999 $ | 11.516 $ | 11.734 $ | 156 (%70) |
 
 Beklenen net fayda modelin olasılıklarıyla, etiket bazlı net fayda ise test müşterilerinin gerçekte ayrılıp ayrılmadığı bilgisiyle hesaplanır. İkisinde de kampanya etkisi varsayımdır.
 

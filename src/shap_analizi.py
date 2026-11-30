@@ -214,6 +214,12 @@ def main():
     grup_onemi = grup_onemi.sort_values("lojistik_shap", ascending=False)
     grup_onemi.rename_axis("grup").to_csv(A.TABLO / "shap_grup_onemi.csv", encoding="utf-8-sig")
 
+    # Müşteri bazında grup SHAP katkıları (yönetici ekranındaki tekil müşteri açıklaması için)
+    musteri_shap = lr_grup.copy()
+    musteri_shap.insert(0, "customerID", df.loc[X_test.index, "customerID"].values)
+    musteri_shap["taban_log_oran"] = taban
+    musteri_shap.to_csv(A.SHAP_MUSTERI_TABLOSU, index=False, encoding="utf-8-sig")
+
     # Toplam ücretin SHAP işareti ile tek başına kayıp oranı karşılaştırması
     ceyrek = deger_gruplari(X_test, "TotalCharges")
     siralama = ["en düşük çeyrek", "2. çeyrek", "3. çeyrek", "en yüksek çeyrek"]

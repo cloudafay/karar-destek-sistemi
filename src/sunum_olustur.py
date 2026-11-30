@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 import pandas as pd
+from PIL import Image
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
@@ -34,7 +35,7 @@ TURUNCU, TURUNCU_KOYU, TURUNCU_ZEMIN, KREM = "EB6834", "B84A1A", "FBE3D6", "FFE3
 ALA, KOYU_METIN, KOYU_SOLUK = "199E70", "C5D3E6", "8DA2BE"
 BASLIK_YAZI, GOVDE_YAZI, SIMGE_YAZI = "Segoe UI Semibold", "Segoe UI", "Segoe UI Symbol"
 SOL, GENIS = 0.9, 11.53          # sayfa kenar boşluğu ve içerik genişliği (inç)
-TOPLAM_SLAYT = 16
+TOPLAM_SLAYT = 17
 
 
 def renk(hex_):
@@ -253,12 +254,13 @@ def veriler():
     sen = pd.read_csv(A.TABLO / "senaryo_karsilastirma.csv").set_index("senaryo")
     dua = pd.read_csv(A.TABLO / "duyarlilik_etki_carpani.csv", index_col="etki_carpani")
     dua.index = dua.index.round(2)
-    kesif = pd.read_csv(A.TABLO / "kesif_kayip_oranlari.csv").set_index(["degisken", "grup"])["kayip_orani"]
+    kesif = pd.read_csv(A.TABLO / "kesif_kayip_oranlari.csv", dtype={"grup": str}).set_index(["degisken", "grup"])["kayip_orani"]
+    gruplar = pd.read_csv(A.TABLO / "grup_bazli_kontrol.csv", dtype={"grup": str})
     temiz = pd.read_csv(A.TEMIZ_VERI)
     return {
         "m": m, "plan": plan["onerilen_plan"], "kisitsiz": plan["kisitsiz_plan"], "tekrar": json.loads(A.TEKRAR_OZETI.read_text(encoding="utf-8")),
         "shap": json.loads(A.SHAP_OZETI.read_text(encoding="utf-8")), "liste": liste, "onerilen": onerilen, "risk": risk,
-        "sen": sen, "dua": dua, "kesif": kesif, "temiz": temiz,
+        "sen": sen, "dua": dua, "kesif": kesif, "gruplar": gruplar, "temiz": temiz,
         "teklif_ozeti": onerilen.groupby("offer_type").agg(n=("customerID", "size"), maliyet=("offer_cost", "sum")),
     }
 
@@ -439,8 +441,52 @@ def model(prs, v):
               "Doğrulukla yetinmedik: hiç kimseyi riskli saymayan bir kural bile yüksek doğruluk alır ama kimseyi yakalamaz.")
 
 
+def demografi(prs, v):
+    g = v["gruplar"]
+    kadin, erkek = g[g["grup"] == "Female"].iloc[0], g[g["grup"] == "Male"].iloc[0]
+    genc, yasli = g[g["grup"] == "0"].iloc[0], g[g["grup"] == "1"].iloc[0]
+    grup_onemi = pd.DataFrame(v["shap"]["grup_onemi"]).set_index("grup")
+    demo_pay = float(grup_onemi.loc["Demografik", "lojistik_shap_pay"])
+    s = yeni_slayt(prs, 8, "07 · Demografi ve adalet", "Cinsiyet ve yaş modele dahil, denge denetleniyor")
+
+    kart(s, SOL, 2.2, 6.2, 4.45, ad="Grafik kartı")
+    yaz(s, SOL + 0.3, 2.38, 5.6, 0.35, "Gerçek kayıp oranı ve model tahmini (test verisi)", 13, SOLUK, True, ad="Grafik başlığı")
+    kat = ["Kadın", "Erkek", "65 yaş altı", "65 yaş ve üzeri"]
+    gercek = [float(kadin["gercek_kayip_orani"]), float(erkek["gercek_kayip_orani"]),
+              float(genc["gercek_kayip_orani"]), float(yasli["gercek_kayip_orani"])]
+    tahmin = [float(kadin["ortalama_tahmin"]), float(erkek["ortalama_tahmin"]),
+              float(genc["ortalama_tahmin"]), float(yasli["ortalama_tahmin"])]
+    ch_seriler = {"Gerçek kayıp": gercek, "Ortalama tahmin": tahmin}
+    etiketler = [[yuzde(x) for x in gercek], [yuzde(x) for x in tahmin]]
+    gruplu_yatay_grafik(s, SOL + 0.18, 2.75, 5.85, 3.3, kat, ch_seriler, [MAVI_KOYU, TURUNCU], etiketler, boyut=12)
+    yaz(s, SOL + 0.3, 6.18, 5.6, 0.38, "Tahminler her grupta gerçek orana çok yakın — sistematik sapma yok.", 12, SOLUK, ad="Grafik notu")
+
+    satirlar = (
+        ("✓", MAVI_KOYU, "17 değişken arasında yer alıyor",
+         "Ön sunum geri bildirimiyle cinsiyet ve 65+ yaş grubu model girdisine eklendi."),
+        ("≈", MAVI, f"Modeldeki payı küçük ({yuzde(demo_pay, 1)})",
+         "SHAP’te 5 grup arasında son sırada; karar ağacı hiç dallanma yapmadı (%0)."),
+        ("⚖", ALA, "Teklif kuralları ayrım yapmaz",
+         "Teklif uygunluğu ve optimizasyon cinsiyet/yaş kuralı kullanmaz; canlı izlenir."),
+    )
+    for i, (simge, r, baslik, metin) in enumerate(satirlar):
+        y = 2.2 + i * 1.52
+        kart(s, SOL + 6.5, y, 5.03, 1.38, ad="Demografi kartı")
+        numara_dairesi(s, SOL + 6.75, y + 0.36, 0.62, simge, r, "FFFFFF", SIMGE_YAZI, 18)
+        yaz(s, SOL + 7.55, y + 0.22, 3.8, 0.38, baslik, 16, LACIVERT, True, ad="Kart başlığı")
+        yaz(s, SOL + 7.55, y + 0.62, 3.8, 0.68, metin, 13, METIN, ad="Kart metni")
+
+    notlar(s, "Ön sunumda cinsiyet ve yaş grubunun modele eklenmesi istenmişti. İkisini de 17 girdi arasına kattık ve "
+              "ayrımcılık riskine karşı test verisinde grup bazlı denge kontrolü yaptık. Sol tarafta görüldüğü gibi "
+              f"kadınlarda gerçek kayıp {yuzde(kadin['gercek_kayip_orani'])}, tahmin {yuzde(kadin['ortalama_tahmin'])}; "
+              f"erkeklerde gerçek {yuzde(erkek['gercek_kayip_orani'])}, tahmin {yuzde(erkek['ortalama_tahmin'])}. "
+              f"65 yaş ve üzerinde gerçek kayıp {yuzde(yasli['gercek_kayip_orani'])}, tahmin {yuzde(yasli['ortalama_tahmin'])}. "
+              f"SHAP analizinde demografik grubun payı yalnızca {yuzde(demo_pay, 1)} ile son sırada. Ayrıca teklif uygunluğu "
+              "ve optimizasyon doğrudan cinsiyet veya yaş kuralı kullanmıyor; yönetici ekranında da dağılım canlı izleniyor.")
+
+
 def teklifler(prs, v):
-    s = yeni_slayt(prs, 8, "07 · Teklifler", "Dört seçenek, bir net fayda hesabı")
+    s = yeni_slayt(prs, 9, "08 · Teklifler", "Dört seçenek, bir net fayda hesabı")
     kartlar = (("%", MAVI_KOYU, A.INDIRIM, f"{A.INDIRIM_AY} ay boyunca aylık ücrette {yuzde(A.INDIRIM_ORANI, 0)} indirim. Aylık sözleşmede etkisi daha yüksek.", KART),
                ("⇄", MAVI_KOYU, A.PAKET, f"Aylık ücreti {A.PAKET_ALT_SINIR} {A.PARA} ve üzeri olan müşteriyi daha uygun pakete geçirme.", KART),
                ("✚", MAVI_KOYU, A.DESTEK, f"İnterneti olup desteği olmayan müşteriye ücretsiz destek ({A.DESTEK_MALIYETI} {A.PARA}).", KART),
@@ -465,7 +511,7 @@ def teklifler(prs, v):
 
 def optimizasyon(prs, v):
     p, k, ozet = v["plan"], v["kisitsiz"], v["teklif_ozeti"]
-    s = yeni_slayt(prs, 9, "08 · Optimizasyon", f"{para(A.BUTCE)} bütçe kime ayrılıyor?", koyu=True)
+    s = yeni_slayt(prs, 10, "09 · Optimizasyon", f"{para(A.BUTCE)} bütçe kime ayrılıyor?", koyu=True)
     yaz(s, SOL, 2.15, 4.2, 1.5, tr(p["teklif_sunulan_musteri"]), 66, "F3F5F8", False, BASLIK_YAZI, ad="Müşteri sayısı")
     yaz(s, SOL, 3.55, 4.2, 0.5, "müşteriye teklif öneriliyor", 18, KOYU_METIN, ad="Etiket")
     yaz(s, SOL, 4.3, 4.2, 0.3, "Beklenen net fayda", 12, KOYU_SOLUK, ad="Etiket")
@@ -503,7 +549,7 @@ def senaryo(prs, v):
     a, b, c = (sen.loc[ad] for ad in (A.SENARYO_A, A.SENARYO_B, A.SENARYO_C))
     oran = c["beklenen_net_fayda"] / a["beklenen_net_fayda"]
     katsayi = "iki" if abs(oran - 2) < 0.15 else tr(oran, 1)
-    s = yeni_slayt(prs, 10, "09 · Karşılaştırma", f"Önerilen plan {katsayi} katı fayda sağlıyor")
+    s = yeni_slayt(prs, 11, "10 · Karşılaştırma", f"Önerilen plan {katsayi} katı fayda sağlıyor")
     kart(s, SOL, 2.2, 6.6, 3.45, ad="Grafik kartı")
     yaz(s, SOL + 0.3, 2.35, 6.0, 0.35, f"Beklenen net fayda ({A.PARA}), aynı bütçe: {para(A.BUTCE)}", 13, SOLUK, True, ad="Grafik başlığı")
     degerler = [float(a["beklenen_net_fayda"]), float(b["beklenen_net_fayda"]), float(c["beklenen_net_fayda"])]
@@ -532,7 +578,7 @@ def senaryo(prs, v):
 def belirsizlik(prs, v):
     sen, dua = v["sen"], v["dua"]
     c, a, b = A.SENARYO_C, A.SENARYO_A, A.SENARYO_B
-    s = yeni_slayt(prs, 11, "10 · Belirsizlik", "Ne kadar emin olabiliriz?")
+    s = yeni_slayt(prs, 12, "11 · Belirsizlik", "Ne kadar emin olabiliriz?")
     kartlar = ((0.5, "Kötümser · ×0,5", "Teklifler beklenenin yarısı kadar işe yararsa."),
                (1.0, "Beklenen · ×1,0", "Teklifler varsayıldığı gibi işe yararsa."),
                (1.5, "İyimser · ×1,5", "Teklifler beklenenden yarı yarıya daha iyi işe yararsa."))
@@ -549,7 +595,7 @@ def belirsizlik(prs, v):
     kart(s, SOL, 5.4, GENIS, 1.2, TURUNCU_ZEMIN, None, "Uyarı kartı")
     yaz(s, SOL + 0.35, 5.4, GENIS - 0.7, 1.2, [[(f"Etki yarıya inerse A ({para(dua.loc[0.5, a])}) ve B ({para(dua.loc[0.5, b])}) "
         f"{'zarar eder' if dua.loc[0.5, a] < 0 and dua.loc[0.5, b] < 0 else 'daha az kazanır'}. Önerilen plan, etki varsayılanın ", {}),
-        (yuzde(sen.loc[c, 'basabas_etki_carpani'], 0) + "’sine", {"kalin": True}), (" inene kadar maliyetini karşılar.", {})]],
+        (yuzde(sen.loc[c, 'basabas_etki_carpani'], 0) + " düzeyine", {"kalin": True}), (" inene kadar maliyetini karşılar.", {})]],
         16, LACIVERT, dikey=MSO_ANCHOR.MIDDLE, ad="Uyarı")
     notlar(s, "Tekliflerin gerçek etkisini bilmediğimiz için planı sabit tutup etkinin varsayımdan sapması durumunda ne olacağına baktık. Etki varsayılanın yarısı "
               f"kadar çıkarsa önerilen planın net faydası {para(dua.loc[0.5, c])}; varsayıldığı gibi çıkarsa {para(dua.loc[1.0, c])}, yarı yarıya daha iyi çıkarsa {para(dua.loc[1.5, c])}. "
@@ -559,7 +605,7 @@ def belirsizlik(prs, v):
 
 
 def shap_oneri(prs, v):
-    s = yeni_slayt(prs, 12, "11 · Model açıklaması", "SHAP: kullanıyoruz, ama dikkatle")
+    s = yeni_slayt(prs, 13, "12 · Model açıklaması", "SHAP: kullanıyoruz, ama dikkatle")
     for i, (simge, r, baslik, maddeler) in enumerate((
             ("✓", MAVI_KOYU, "Neden öneriyoruz?", ["Tahmini müşteri bazında ayrıştırır", "Hesap kesin, tahminle birebir tutar", "Telekom çalışmalarında yaygın"]),
             ("!", TURUNCU_KOYU, "Neden dikkatli olmalıyız?", ["Modeli açıklar, nedensellik kanıtlamaz", "Bağımlı değişkenlerde yanıltabilir", "Model değişince sıralama değişir"]))):
@@ -584,7 +630,7 @@ def shap_bulgu(prs, v):
     dusuk, yuksek = celiski.iloc[0], celiski.iloc[-1]
     isaret = lambda x: ("+" if x > 0 else "") + tr(x, 2)
     grup = pd.DataFrame(sh["grup_onemi"])
-    s = yeni_slayt(prs, 13, "12 · Bulgu", "Bağımlı değişkenler SHAP’i yanıltıyor", vurgu=True)
+    s = yeni_slayt(prs, 14, "13 · Bulgu", "Bağımlı değişkenler SHAP’i yanıltıyor", vurgu=True)
     bloklar = ((dusuk, "En düşük toplam ücret çeyreğinde gerçek kayıp", "riski azaltıyor"), (yuksek, "En yüksek çeyrekte gerçek kayıp", "riski artırıyor"))
     for i, (satir, onek, yon) in enumerate(bloklar):
         y = 2.2 + i * 1.35
@@ -612,25 +658,38 @@ def shap_bulgu(prs, v):
 
 
 def ekran(prs, v):
-    s = yeni_slayt(prs, 14, "13 · Yönetici ekranı", "Yönetici karar ekranı")
-    satirlar = (("★", "Öneri ve beklenen net fayda tek bakışta"), ("⚙", "Bütçeyi değiştir, plan yeniden hesaplanır"),
-                ("!", "Etki varsayımı düşerse ne olur?"), ("✓", "Karar ve gerekçe kayda geçer"))
+    s = yeni_slayt(prs, 15, "14 · Yönetici ekranı", "Yönetici karar destek ekranı")
+    satirlar = (
+        ("★", "Öneri, net fayda ve ROI tek bakışta"),
+        ("⚙", "Bütçe, kapasite ve etki çarpanıyla canlı simülasyon"),
+        ("⚖", "Cinsiyet, yaş ve tekil müşteri SHAP açıklaması"),
+        ("✓", "Belirsizlik stres testi ve gerekçeli karar kaydı"),
+    )
     for i, (simge, metin) in enumerate(satirlar):
         y = 2.2 + i * 1.12
         kart(s, SOL, y, 4.6, 0.98, ad="Özellik kartı")
-        numara_dairesi(s, SOL + 0.25, y + 0.21, 0.56, simge, TURUNCU_KOYU if simge == "!" else MAVI_KOYU, "FFFFFF", SIMGE_YAZI, 16)
+        numara_dairesi(s, SOL + 0.25, y + 0.21, 0.56, simge, ALA if simge == "⚖" else MAVI_KOYU, "FFFFFF", SIMGE_YAZI, 16)
         yaz(s, SOL + 1.0, y, 3.45, 0.98, metin, 15, LACIVERT, True, dikey=MSO_ANCHOR.MIDDLE, ad="Özellik")
-    en, boy = 6.5, 4.0
-    kirp = 1 - (boy / (en * 1478 / 1500))
-    resim(s, A.EKRAN_GORUNTUSU, SOL + 5.03, 2.2, en, boy, "Yönetici karar ekranı: öneri, beklenen net fayda, bütçenin dağılımı ve yöntemlerin karşılaştırması", kirp_alt=kirp)
-    notlar(s, "Sistemin çıktısı bir yönetici ekranı. İlk sekme kararı vermek için gereken her şeyi düz bir dille gösteriyor: önerilen müşteri sayısı ve beklenen net "
-              "fayda, bütçenin teklif türlerine dağılımı, bugünkü yöntemle karşılaştırma ve tekliflerin etkisi beklenenden az ya da çok çıkarsa sonuç. Soldaki panelden bütçe ve "
-              "teknik destek kapasitesini değiştirince optimizasyon yeniden çalışıyor ve bütün sayılar güncelleniyor. Yönetici onayla, değiştir ya da reddet seçeneklerinden birini "
-              "gerekçesiyle kaydediyor. Teknik ayrıntılar, SHAP açıklamaları ve çapraz doğrulama sonuçları ayrı bir sekmede. Canlı demo için terminalde py -m streamlit run app.py yeterli.")
+    en, boy = 6.5, 4.2
+    with Image.open(A.EKRAN_GORUNTUSU) as img:
+        iw, ih = img.size
+    hedef_oran = boy / en
+    mevcut_oran = ih / iw
+    kirp = max(0.0, 1.0 - hedef_oran / mevcut_oran) if mevcut_oran > hedef_oran else 0.0
+    if mevcut_oran < hedef_oran:
+        boy = en * mevcut_oran
+    resim(s, A.EKRAN_GORUNTUSU, SOL + 5.03, 2.2, en, boy,
+          "Yönetici karar destek ekranı: öneri, net fayda, bütçe dağılımı ve strateji karşılaştırması", kirp_alt=kirp)
+    notlar(s, "Sistemin çıktısı dört sekmeli bir yönetici karar destek ekranı. İlk sekme kararı vermek için gereken her şeyi "
+              "tek bakışta gösteriyor: önerilen müşteri sayısı, beklenen net fayda ve ROI, bütçe dağılımı, A/B/C karşılaştırması, "
+              "canlı bütçe getiri eğrisi ve stres testi. Sol panelden hazır senaryoları seçebilir ya da bütçe, destek kapasitesi ve "
+              "etki çarpanını değiştirip optimizasyonu anında yeniden çalıştırabiliriz. İkinci sekmede her müşteri için cinsiyet/yaş "
+              "filtreleri, 4 teklif karşılaştırması ve canlı SHAP açıklaması var. Üçüncü sekmede demografik denge ve keşifsel analiz "
+              "yer alıyor. Şimdi canlı demo yapalım.")
 
 
 def sinirlar(prs, v):
-    s = yeni_slayt(prs, 15, "14 · Sınırlılıklar", "Sınırlılıklar ve sonraki adımlar")
+    s = yeni_slayt(prs, 16, "15 · Sınırlılıklar", "Sınırlılıklar ve sonraki adımlar")
     for i, (simge, r, baslik, maddeler) in enumerate((
             ("!", TURUNCU_KOYU, "Sınırlılıklar", ["Kampanya etkisi doğrulanmadı (sentetik)", "Veri kesitsel: gelecek ay tahmini değil",
                                                   f"Tek rastgele ayırma (tohum {A.RASTGELE_TOHUM})", "SHAP nedensellik kanıtı değil"]),
@@ -698,7 +757,7 @@ def main():
     v = veriler()
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
-    for slayt in (kapak, problem, sistem, veri, kesif, dogrulama, model, teklifler, optimizasyon, senaryo, belirsizlik,
+    for slayt in (kapak, problem, sistem, veri, kesif, dogrulama, model, demografi, teklifler, optimizasyon, senaryo, belirsizlik,
                   shap_oneri, shap_bulgu, ekran, sinirlar, sonuc):
         slayt(prs, v)
     assert len(prs.slides) == TOPLAM_SLAYT

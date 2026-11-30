@@ -171,7 +171,7 @@ def kalibrasyon_grafigi(y, olasiliklar):
 
 
 def grup_kontrolu(test, esik):
-    """Model girdisi olmayan demografik gruplarda sonuçların benzer olup olmadığını denetler."""
+    """Model girdisi olan cinsiyet ve yaş grubunda sonuçların dengeli olup olmadığını denetler."""
     satirlar = []
     for sutun in A.GRUP_KONTROL:
         for deger, grup in test.groupby(sutun):
@@ -272,8 +272,9 @@ def main():
     test["risk_isaretleri"] = risk_isaretleri(X_egitim, y_egitim, X_test)
     test["egitim_araligi_disinda"] = egitim_araligi_disinda(X_egitim, X_test)
     risk = test.sort_values("churn_olasiligi", ascending=False)[
-        ["customerID", "churn_olasiligi", "risk_grubu", "risk_isaretleri", "tenure", "Contract", "MonthlyCharges",
-         "InternetService", "TechSupport", "TotalCharges_dolduruldu", "egitim_araligi_disinda", "gercek_churn"]]
+        ["customerID", "churn_olasiligi", "risk_grubu", "risk_isaretleri", "gender", "SeniorCitizen",
+         "tenure", "Contract", "MonthlyCharges", "InternetService", "TechSupport",
+         "TotalCharges_dolduruldu", "egitim_araligi_disinda", "gercek_churn"]]
     risk.to_csv(A.RISK_TABLOSU, index=False, encoding="utf-8-sig")
 
     gruplar = grup_kontrolu(test, esik)

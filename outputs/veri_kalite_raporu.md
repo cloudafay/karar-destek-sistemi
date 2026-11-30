@@ -6,7 +6,7 @@ Bu dosya `src/veri_hazirlama.py` tarafından üretilir; elle düzenlemeyin.
 
 - Dosya: `data/raw/WA_Fn-UseC_-Telco-Customer-Churn.csv`
 - Boyut: 977.501 bayt
-- Dosya tarihi (indirme): 10.10.2026 17:40
+- Dosya tarihi (indirme): 30.11.2026 11:25
 - SHA-256: `88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a`
 - Veri seti: IBM Telco Customer Churn (Kaggle: blastchar/telco-customer-churn)
 - İndirilen kaynak: Kaggle (https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
